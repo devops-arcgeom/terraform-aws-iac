@@ -1,0 +1,22 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+!**/environments/*/00-bootstrap/terraform.tfvars
+!**/environments/*/10-network/terraform.tfvars
+!**/environments/*/20-eks/terraform.tfvars
+!**/environments/*/30-rds/terraform.tfvars
+!**/environments/*/40-k8s-addons/terraform.tfvars
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+
+# OS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
