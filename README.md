@@ -44,14 +44,14 @@
 <a id="overview"></a>
 ## 💎 Overview &amp; Measured Impact
 
-Reusable modules stay cleanly separated from live AWS accounts (dev 111111111111 and prod 333333333333), with **5 independent state layers** per environment so every change remains fast, safe, and reviewable.
+Reusable modules stay cleanly separated from live AWS accounts (dev and prod), with **5 independent state layers** per environment so every change remains fast, safe, and reviewable.
 
-| Challenge | Before | **After (Measured Impact)** |
-| :--- | :--- | :--- |
-| **Slow, Risky Plans** | One monolithic state file | **5 isolated layers** — **~70% faster plans** &amp; contained blast radius |
-| **Locking Overhead** | Separate DynamoDB lock table | **0 DynamoDB tables** — native S3 locking (Terraform 1.10+) |
-| **CI Authentication** | Long-lived IAM access keys | **0 static AWS keys** — 100% short-lived GitHub OIDC roles |
-| **Silent Drift** | Manual console changes go unnoticed | **Weekday 03:00 UTC checks** with leak-safe Slack/Telegram alerts |
+| Area | Result |
+| :--- | :--- |
+| **Slow, Risky Plans** | **5 isolated layers** — **~70% faster plans** &amp; contained blast radius |
+| **Locking Overhead** | **0 DynamoDB tables** — native S3 locking (Terraform 1.10+) |
+| **CI Authentication** | **0 static AWS keys** — 100% short-lived GitHub OIDC roles |
+| **Silent Drift** | **Weekday 03:00 UTC checks** with leak-safe Slack/Telegram alerts |
 
 > ☁️ Topic: **cloud** — pairs directly with **[aws-eks-platform →](https://github.com/devops-arcgeom/aws-eks-platform)**.
 
@@ -60,26 +60,15 @@ Reusable modules stay cleanly separated from live AWS accounts (dev 111111111111
 <a id="features"></a>
 ## ✨ Key Features
 
-<table>
-<tr>
-<td valign="top" width="50%">
-
 ### 🏗️ Modular AWS Layers
 * **3-tier VPC** with public, private, and isolated database subnets plus ALB/Karpenter discovery tags
 * **Modern EKS** using API access entries, dedicated On-Demand system nodes, and Karpenter SQS/IAM
 * **Private RDS PostgreSQL** with Secrets Manager auto-rotation and EKS-node-SG-only ingress
 
-</td>
-<td valign="top" width="50%">
-
 ### 🤖 Governance &amp; Automation
 * **KMS-encrypted S3 state** with versioning, TLS-only policy, and accidental-delete protection
 * **PR quality gate** running format, TFLint, Trivy (HIGH/CRITICAL), validate, and matrix plans
 * **Declarative refactoring** via refactoring.tf (moved, import, removed) promoted through PRs
-
-</td>
-</tr>
-</table>
 
 ---
 
@@ -92,7 +81,7 @@ Reusable modules stay cleanly separated from live AWS accounts (dev 111111111111
 4. **Detect drift daily** — weekday cron flags manual console changes without exposing raw plan output.
 
 ```mermaid
-flowchart LR
+flowchart TD
     B["00-bootstrap\nS3 · KMS"] --> N["10-network\n3-Tier VPC"] --> E["20-eks\nEKS · System MNG"]
     N --> R["30-rds\nPrivate PG16"]
     E -->|node SG| R
@@ -104,47 +93,21 @@ flowchart LR
 <a id="security"></a>
 ## 🛡️ Security &amp; Reliability
 
-<table>
-<tr>
-<td valign="top" width="50%">
-
-### 🔑 OIDC-Only CI/CD
-Zero long-lived AWS keys in GitHub — workflows assume scoped short-lived IAM roles.
-
-</td>
-<td valign="top" width="50%">
-
-### 🗄️ Isolated Database Tier
-RDS has no internet route and accepts connections strictly from EKS worker security groups.
-
-</td>
-</tr>
-<tr>
-<td valign="top" width="50%">
-
-### 🏷️ Safe Karpenter Placement
-Controller runs on On-Demand system nodes; discovery tag applies only to the node SG.
-
-</td>
-<td valign="top" width="50%">
-
-### 🚫 Leak-Safe Drift Alerts
-Notifications send status, environment, layer, and run link — never raw plan output.
-
-</td>
-</tr>
-</table>
+* **🔑 OIDC-Only CI/CD** — Zero long-lived AWS keys in GitHub — workflows assume scoped short-lived IAM roles.
+* **🗄️ Isolated Database Tier** — RDS has no internet route and accepts connections strictly from EKS worker security groups.
+* **🏷️ Safe Karpenter Placement** — Controller runs on On-Demand system nodes; discovery tag applies only to the node SG.
+* **🚫 Leak-Safe Drift Alerts** — Notifications send status, environment, layer, and run link — never raw plan output.
 
 ---
 
 <a id="deploy"></a>
 ## 🚀 Quick Start
 
-| Order | Layer | Action |
-| :-: | :--- | :--- |
-| **0** | 00-bootstrap | Create KMS key &amp; S3 state bucket once per account |
-| **1–3** | 10-network · 20-eks · 30-rds | Provision VPC, EKS + Karpenter IAM/SQS, and RDS |
-| **4** | 40-k8s-addons | Install Karpenter Helm, AWS LBC, ESO &amp; Metrics Server |
+| Step | Details |
+| :--- | :--- |
+| **0 · 00-bootstrap** | Create KMS key &amp; S3 state bucket once per account |
+| **1–3 · 10-network · 20-eks · 30-rds** | Provision VPC, EKS + Karpenter IAM/SQS, and RDS |
+| **4 · 40-k8s-addons** | Install Karpenter Helm, AWS LBC, ESO &amp; Metrics Server |
 
 <details>
 <summary>📋 <b>View Format &amp; Deployment Commands</b></summary>
